@@ -1,0 +1,455 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>영화 속 캐릭터 MBTI는 어디에 몰려 있을까?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    html,body{margin:0;height:100%;background:#eef2f7;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo','Segoe UI',sans-serif}
+    #stage{position:absolute;left:50%;top:50%;transform-origin:center center}
+    #canvas{width:1280px;height:720px;background:#ffffff;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(15,23,42,.12)}
+    .slide{position:absolute;inset:0;display:none;padding:56px 72px 78px 72px}
+    .slide.active{display:block}
+    .kicker{font-size:14px;letter-spacing:.16em;color:#64748b;font-weight:800}
+    h1{font-size:62px;line-height:1.1;font-weight:900;letter-spacing:-.03em;color:#0f172a}
+    h2{font-size:40px;line-height:1.2;font-weight:900;letter-spacing:-.02em;color:#0f172a}
+    .sub{font-size:19px;line-height:1.7;color:#475569}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:20px}
+    .soft{background:#f8fafc;border:1px solid #e5e7eb;border-radius:16px}
+    .chip{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800}
+    .chip-blue{background:#eff6ff;color:#1d4ed8}
+    .chip-gray{background:#f1f5f9;color:#475569}
+    .num{font-variant-numeric:tabular-nums}
+    .muted{color:#64748b}
+    .topbar{position:absolute;top:0;left:0;right:0;height:8px;background:linear-gradient(90deg,#1d4ed8 0%,#60a5fa 45%,#e2e8f0 45%,#e2e8f0 100%)}
+    .footer{position:absolute;left:72px;right:72px;bottom:24px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#64748b}
+    .progress{height:6px;background:#e5e7eb;border-radius:999px;overflow:hidden;width:220px}
+    .progress > span{display:block;height:100%;background:#1d4ed8;border-radius:999px}
+    .page-pill{display:inline-flex;align-items:center;gap:10px;font-weight:700}
+    .time-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#f8fafc;border:1px solid #e5e7eb;font-weight:700}
+    .dot{width:6px;height:6px;border-radius:999px;background:#94a3b8}
+    .big{font-size:52px;line-height:1;font-weight:900;letter-spacing:-.03em}
+    .label{font-size:14px;color:#64748b;font-weight:700}
+    .note{padding:14px 18px;border-radius:14px;background:#eff6ff;color:#1e3a8a;font-size:16px;line-height:1.6;border-left:5px solid #2563eb}
+    .chartbox{position:relative;width:100%}
+  </style>
+</head>
+<body>
+<div id="stage">
+  <div id="canvas">
+    <div class="topbar"></div>
+
+    <!-- 1 -->
+    <section class="slide active">
+      <div class="grid h-full grid-cols-[1.15fr_.85fr] gap-10 items-center">
+        <div>
+          <div class="kicker">데이터 리터러시의 이해 · 최종발표</div>
+          <div class="mt-6 flex gap-3">
+            <span class="chip chip-blue">영화 캐릭터 MBTI</span>
+            <span class="chip chip-gray">시리즈·장르별 분포</span>
+          </div>
+          <h1 class="mt-7">영화 속 캐릭터 MBTI는<br><span style="color:#1d4ed8">어디에 몰려 있을까?</span></h1>
+          <p class="sub mt-7" style="max-width:760px;">시리즈·장르별 성향 분포와 데이터 해석</p>
+          <div class="mt-10 flex items-center gap-4 text-lg text-slate-700">
+            <div class="font-extrabold text-slate-900">심리학과 23학번 김선엽</div>
+            <span class="dot"></span>
+            <div class="muted">발표 시간 03:30 이내</div>
+          </div>
+        </div>
+        <div class="card p-8" style="box-shadow:0 10px 30px rgba(15,23,42,.05);">
+          <div class="label tracking-widest">PRESENTATION FOCUS</div>
+          <div class="mt-6 space-y-5">
+            <div class="soft p-5">
+              <div class="label">무엇을 봤나</div>
+              <div class="mt-2 text-2xl font-extrabold text-slate-900">영화 캐릭터 18,007명의 MBTI 분포</div>
+            </div>
+            <div class="soft p-5">
+              <div class="label">어떻게 봤나</div>
+              <div class="mt-2 text-2xl font-extrabold text-slate-900">TOP/BOTTOM · 지표 · 시리즈/장르 비교</div>
+            </div>
+            <div class="soft p-5">
+              <div class="label">무엇을 함께 봤나</div>
+              <div class="mt-2 text-2xl font-extrabold text-slate-900">데이터 한계와 검증 방법</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="kicker">01 · 데이터 개요</div>
+      <h2 class="mt-3">분석한 데이터, 먼저 한눈에</h2>
+      <div class="grid grid-cols-2 gap-6 mt-10">
+        <div class="card p-8">
+          <div class="label">총 캐릭터 수</div>
+          <div class="big num mt-4 text-slate-900">18,007<span class="text-2xl font-bold text-slate-400 ml-2">명</span></div>
+          <p class="mt-5 text-lg text-slate-600 leading-8">영화·시리즈 캐릭터 MBTI 분류 데이터를 기준으로 살펴봤습니다.</p>
+        </div>
+        <div class="card p-8">
+          <div class="label">투표 수 중앙값</div>
+          <div class="big num mt-4" style="color:#1d4ed8">4<span class="text-2xl font-bold text-blue-300 ml-2">표</span></div>
+          <p class="mt-5 text-lg text-slate-600 leading-8">한 캐릭터를 분류한 표 수의 가운데값이 4표입니다.</p>
+        </div>
+      </div>
+      <div class="note mt-8">
+        <b>해석 포인트:</b> 엄격한 심리검사 결과라기보다, 팬들이 “이 캐릭터는 이런 느낌이지!” 하고 남긴 <b>투표 기록</b>에 가깝습니다.
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="kicker">02 · TOP5 vs BOTTOM5</div>
+      <h2 class="mt-3">어떤 유형이 많이, 적게 보였을까?</h2>
+      <div class="grid grid-cols-[1.2fr_.8fr] gap-8 mt-8 items-start">
+        <div class="card p-6">
+          <div class="chartbox" style="height:390px;"><canvas id="chartTopBottom"></canvas></div>
+        </div>
+        <div class="space-y-4">
+          <div class="soft p-5">
+            <div class="label">TOP 3</div>
+            <div class="mt-3 text-xl font-extrabold text-slate-900">ESTP 8.76% · ESFP 8.09% · ISFJ 7.99%</div>
+          </div>
+          <div class="soft p-5">
+            <div class="label">BOTTOM 2</div>
+            <div class="mt-3 text-xl font-extrabold text-slate-900">INTP 3.83% · INTJ 4.08%</div>
+          </div>
+          <div class="note">
+            가만히 생각하는 캐릭터보다,<br><b>몸이 먼저 움직이고 현장에서 부딪히는 캐릭터</b>가 더 자주 보였습니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="kicker">03 · 지표별 편중</div>
+      <h2 class="mt-3">어떤 성향 축이 더 두드러질까?</h2>
+      <div class="grid grid-cols-[.95fr_1.05fr] gap-8 mt-8 items-center">
+        <div class="card p-7">
+          <div class="label mb-4">핵심 비교: S / N</div>
+          <div class="chartbox" style="height:320px;"><canvas id="chartSN"></canvas></div>
+        </div>
+        <div class="space-y-5">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="soft p-5 text-center">
+              <div class="label">E / I</div>
+              <div class="mt-2 text-3xl font-black num text-slate-800">50.9 / 49.1</div>
+              <div class="mt-2 text-sm text-slate-500">거의 균형</div>
+            </div>
+            <div class="soft p-5 text-center">
+              <div class="label">T / F</div>
+              <div class="mt-2 text-3xl font-black num text-slate-800">49.1 / 50.9</div>
+              <div class="mt-2 text-sm text-slate-500">거의 균형</div>
+            </div>
+          </div>
+          <div class="card p-6" style="border-color:#bfdbfe;background:#f8fbff;">
+            <div class="label text-blue-700">눈에 띄는 지점</div>
+            <div class="mt-3 text-3xl font-black text-slate-900">S 60.7% <span class="text-slate-400 text-2xl">vs</span> N 39.3%</div>
+            <p class="mt-4 text-lg text-slate-600 leading-8">추상적 고민보다 <b>눈앞의 사건과 행동</b>으로 이야기를 끌고 가는 캐릭터가 더 자주 보였습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="kicker">04 · 장르·시리즈별 차이</div>
+      <h2 class="mt-3">작품 분위기에 따라 분포도 달랐다</h2>
+      <div class="grid grid-cols-3 gap-5 mt-8">
+        <div class="card p-6">
+          <div class="flex items-center justify-between">
+            <div class="text-2xl font-extrabold text-slate-900">액션·히어로</div>
+            <span class="chip chip-gray">T/S 강함</span>
+          </div>
+          <div class="mt-6 space-y-4">
+            <div>
+              <div class="flex justify-between text-sm font-bold text-slate-600 mb-2"><span>T (사고)</span><span class="num">69.4%</span></div>
+              <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:69.4%;background:#dc2626"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold text-slate-600 mb-2"><span>S (감각)</span><span class="num">66.6%</span></div>
+              <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:66.6%;background:#2563eb"></div></div>
+            </div>
+          </div>
+          <p class="mt-6 text-base text-slate-600 leading-7">실전적이고 현실적인 캐릭터가 두드러졌습니다.</p>
+        </div>
+        <div class="card p-6">
+          <div class="flex items-center justify-between">
+            <div class="text-2xl font-extrabold text-slate-900">애니메이션</div>
+            <span class="chip chip-gray">F 높음</span>
+          </div>
+          <div class="mt-6 space-y-4">
+            <div>
+              <div class="flex justify-between text-sm font-bold text-slate-600 mb-2"><span>F (감정)</span><span class="num">56.1%</span></div>
+              <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:56.1%;background:#f59e0b"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold text-slate-600 mb-2"><span>E (외향)</span><span class="num">54.1%</span></div>
+              <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:54.1%;background:#60a5fa"></div></div>
+            </div>
+          </div>
+          <p class="mt-6 text-base text-slate-600 leading-7">감정 표현이 풍부한 인물이 비교적 많았습니다.</p>
+        </div>
+        <div class="card p-6">
+          <div class="flex items-center justify-between">
+            <div class="text-2xl font-extrabold text-slate-900">판타지·사가</div>
+            <span class="chip chip-gray">J/S 높음</span>
+          </div>
+          <div class="mt-6 space-y-4">
+            <div>
+              <div class="flex justify-between text-sm font-bold text-slate-600 mb-2"><span>J (판단)</span><span class="num">60.8%</span></div>
+              <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:60.8%;background:#334155"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold text-slate-600 mb-2"><span>S (감각)</span><span class="num">72.6%</span></div>
+              <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:72.6%;background:#2563eb"></div></div>
+            </div>
+          </div>
+          <p class="mt-6 text-base text-slate-600 leading-7">체계적이고 목적 지향적인 캐릭터가 자주 등장했습니다.</p>
+        </div>
+      </div>
+      <p class="mt-5 text-sm text-slate-500">* 장르 컬럼이 없어 대표 시리즈를 묶어 비교했습니다. (액션·히어로 n=458 / 애니메이션 n=157 / 판타지·사가 n=288)</p>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="kicker">05 · 왜 이렇게 보일까</div>
+      <h2 class="mt-3">눈에 띄는 성향이 대표 이미지가 되기 쉽다</h2>
+      <div class="grid grid-cols-[.9fr_1.1fr] gap-8 mt-8 items-center">
+        <div class="space-y-4">
+          <div class="card p-6">
+            <div class="label">인기 시리즈 비중</div>
+            <div class="mt-4 flex items-end justify-between">
+              <div>
+                <div class="text-2xl font-extrabold text-slate-900">스타워즈</div>
+                <div class="text-slate-500 mt-1">가장 많이 포함된 시리즈</div>
+              </div>
+              <div class="num text-4xl font-black text-slate-900">202<span class="text-lg text-slate-400 ml-1">명</span></div>
+            </div>
+          </div>
+          <div class="card p-6">
+            <div class="label">인기 시리즈 비중</div>
+            <div class="mt-4 flex items-end justify-between">
+              <div>
+                <div class="text-2xl font-extrabold text-slate-900">MCU</div>
+                <div class="text-slate-500 mt-1">대형 프랜차이즈의 존재감</div>
+              </div>
+              <div class="num text-4xl font-black text-slate-900">185<span class="text-lg text-slate-400 ml-1">명</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card p-8 bg-slate-50">
+          <div class="space-y-5">
+            <div class="flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-black">1</div>
+              <div>
+                <div class="text-xl font-extrabold text-slate-900">행동이 두드러질수록 기억에 남는다</div>
+                <p class="mt-2 text-slate-600 leading-7">현장에서 움직이는 캐릭터는 장면이 선명해서 인상이 강하게 남기 쉽습니다.</p>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-black">2</div>
+              <div>
+                <div class="text-xl font-extrabold text-slate-900">자주 접하는 시리즈가 이미지를 키운다</div>
+                <p class="mt-2 text-slate-600 leading-7">스타워즈·MCU처럼 많이 보는 작품의 캐릭터가 많으면, 그 성향이 더 흔해 보일 수 있습니다.</p>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-black">3</div>
+              <div>
+                <div class="text-xl font-extrabold text-slate-900">노출이 잦은 성향 = 대표 성향처럼 인식</div>
+                <p class="mt-2 text-slate-600 leading-7">결국 자주 보이는 성향이 “영화 캐릭터의 전형”처럼 느껴지기 쉬워집니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="kicker">06 · 해석의 한계</div>
+      <h2 class="mt-3">이 숫자는 이렇게 읽는 게 안전하다</h2>
+      <div class="grid grid-cols-3 gap-5 mt-10">
+        <div class="card p-7">
+          <div class="text-3xl mb-4">🎭</div>
+          <div class="text-2xl font-extrabold text-slate-900">허구 캐릭터의 과장</div>
+          <p class="mt-4 text-slate-600 leading-8">실제 사람이 아니라 서사 속 역할이라 성격이 더 극적으로 그려질 수 있습니다.</p>
+        </div>
+        <div class="card p-7">
+          <div class="text-3xl mb-4">🗳️</div>
+          <div class="text-2xl font-extrabold text-slate-900">팬 투표 기반의 편차</div>
+          <p class="mt-4 text-slate-600 leading-8">투표 수 중앙값이 4표라, 적은 표로 라벨이 정해진 캐릭터도 많습니다.</p>
+        </div>
+        <div class="card p-7">
+          <div class="text-3xl mb-4">🧩</div>
+          <div class="text-2xl font-extrabold text-slate-900">장르 컬럼 부재</div>
+          <p class="mt-4 text-slate-600 leading-8">장르 정보가 없어 대표 시리즈로 묶어 봤기 때문에, 영화 전체를 그대로 대표하긴 어렵습니다.</p>
+        </div>
+      </div>
+      <div class="note mt-8">한 줄 요약: 이 결과는 <b>“영화 캐릭터 데이터에서 관찰된 분포”</b>로 읽는 것이 적절합니다.</div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="kicker">07 · 영화 vs 현실 평균</div>
+      <h2 class="mt-3">영화가 좋아하는 타입, 현실과 다를까?</h2>
+      <div class="grid grid-cols-[1.1fr_.9fr] gap-8 mt-8 items-center">
+        <div class="card p-6">
+          <div class="chartbox" style="height:390px;"><canvas id="chartCompare"></canvas></div>
+        </div>
+        <div class="space-y-5">
+          <div class="soft p-6">
+            <div class="label">ESTP</div>
+            <div class="mt-2 text-2xl font-black text-slate-900">영화 8.76% <span class="text-slate-400">vs</span> 현실 2.79%</div>
+            <p class="mt-2 text-slate-600">영화에서 훨씬 더 자주 보였습니다.</p>
+          </div>
+          <div class="soft p-6">
+            <div class="label">INFP</div>
+            <div class="mt-2 text-2xl font-black text-slate-900">영화 6.21% <span class="text-slate-400">vs</span> 현실 13.62%</div>
+            <p class="mt-2 text-slate-600">현실 평균보다 영화에서 덜 보였습니다.</p>
+          </div>
+          <div class="note">같은 MBTI라도 <b>영화 속 비중과 현실 평균</b>은 꽤 다르게 움직일 수 있습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="kicker">08 · 결론</div>
+      <h2 class="mt-3">정리와 다음 단계</h2>
+      <div class="grid grid-cols-2 gap-6 mt-8">
+        <div class="card p-7">
+          <div class="label">핵심 요약</div>
+          <div class="mt-5 space-y-4 text-lg text-slate-700 leading-8">
+            <p>• 영화 속에는 <b>행동으로 움직이는 캐릭터</b>가 많이 보였습니다.</p>
+            <p>• 작품 종류에 따라 <b>자주 보이는 성격 비율</b>도 달랐습니다.</p>
+            <p>• 다만 이 결과는 <b>팬 투표 기반 데이터</b>라는 점을 함께 봐야 합니다.</p>
+          </div>
+        </div>
+        <div class="card p-7 bg-slate-50">
+          <div class="label">향후 확장 방향</div>
+          <div class="mt-5 space-y-4">
+            <div class="soft p-4 bg-white">
+              <div class="font-extrabold text-slate-900">1) 고투표 캐릭터만 필터링</div>
+              <div class="mt-1 text-slate-600">투표 수가 많은 캐릭터만 따로 봐서 신뢰도를 확인</div>
+            </div>
+            <div class="soft p-4 bg-white">
+              <div class="font-extrabold text-slate-900">2) 조건 분리 A/B 비교 검증</div>
+              <div class="mt-1 text-slate-600">시리즈·장르 조건을 나눠 차이가 유지되는지 비교</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-10 text-center">
+        <div class="text-4xl font-black text-slate-900" style="letter-spacing:-.02em;">감사합니다</div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <div class="page-pill">
+        <span id="pageNum" class="num">1 / 9</span>
+        <div class="progress"><span id="progressBar" style="width:11.11%"></span></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="time-pill"><span class="muted">발표 가이드</span><span class="num text-slate-900">03:30</span></span>
+        <span class="muted">← / → · Space</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let idx = 0;
+  function render() {
+    slides.forEach((s,i)=>s.classList.toggle('active', i===idx));
+    document.getElementById('pageNum').textContent = `${idx+1} / ${slides.length}`;
+    document.getElementById('progressBar').style.width = `${((idx+1)/slides.length)*100}%`;
+  }
+  function move(step){ idx = Math.max(0, Math.min(slides.length-1, idx+step)); render(); }
+  document.addEventListener('keydown', (e)=>{
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); move(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+  });
+  document.getElementById('canvas').addEventListener('click', (e)=>{
+    const x = e.clientX; const mid = window.innerWidth/2;
+    if (x > mid) move(1); else move(-1);
+  });
+  function fit(){
+    const scale = Math.min(window.innerWidth/1280, window.innerHeight/720);
+    const stage = document.getElementById('stage');
+    stage.style.width = '1280px'; stage.style.height='720px';
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+  window.addEventListener('resize', fit); fit(); render();
+
+  Chart.defaults.font.family = "'Malgun Gothic','Apple SD Gothic Neo','Segoe UI',sans-serif";
+  Chart.defaults.color = '#334155';
+
+  new Chart(document.getElementById('chartTopBottom'), {
+    type: 'bar',
+    data: {
+      labels: ['ESTP','ESFP','ISFJ','INTJ','INTP'],
+      datasets: [{
+        label: '비율(%)',
+        data: [8.76, 8.09, 7.99, 4.08, 3.83],
+        backgroundColor: ['#2563eb','#3b82f6','#60a5fa','#fca5a5','#ef4444'],
+        borderRadius: 10,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>` ${ctx.parsed.y}%`}} },
+      scales:{
+        x:{ grid:{display:false}, ticks:{font:{size:16, weight:'700'}} },
+        y:{ beginAtZero:true, max:10, ticks:{callback:(v)=>v+'%'}, grid:{color:'#e5e7eb'} }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartSN'), {
+    type:'doughnut',
+    data:{
+      labels:['S (감각) 60.7%','N (직관) 39.3%'],
+      datasets:[{
+        data:[60.7,39.3],
+        backgroundColor:['#2563eb','#cbd5e1'],
+        borderWidth:0,
+        hoverOffset:4
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      plugins:{
+        legend:{ position:'bottom', labels:{ usePointStyle:true, pointStyle:'circle', padding:20, font:{size:15, weight:'700'} } },
+        tooltip:{callbacks:{label:(ctx)=>` ${ctx.label}`}}
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartCompare'), {
+    type:'bar',
+    data:{
+      labels:['ESTP','INFP'],
+      datasets:[
+        { label:'영화', data:[8.76,6.21], backgroundColor:'#2563eb', borderRadius:10, borderSkipped:false },
+        { label:'현실 평균', data:[2.79,13.62], backgroundColor:'#cbd5e1', borderRadius:10, borderSkipped:false }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ usePointStyle:true, pointStyle:'circle', padding:18 } }, tooltip:{callbacks:{label:(ctx)=>` ${ctx.dataset.label}: ${ctx.parsed.y}%`}} },
+      scales:{
+        x:{ grid:{display:false}, ticks:{font:{size:16, weight:'700'}} },
+        y:{ beginAtZero:true, max:15, ticks:{callback:(v)=>v+'%'}, grid:{color:'#e5e7eb'} }
+      }
+    }
+  });
+</script>
+</body>
+</html>
